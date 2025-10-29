@@ -46,4 +46,24 @@ public function showDetails($borrowingId)
     $this->showModal = true;
 }
 
+public function markReturned($borrowingId)
+{
+    $borrowing = \App\Models\Borrowing::findOrFail($borrowingId);
+
+    // Hitung denda sebelum menandai sebagai dikembalikan
+    $fine = $borrowing->calculateFine();
+
+    $borrowing->update([
+        'borrowing_isreturned' => true,
+        'borrowing_fine' => $fine
+    ]);
+
+    // Restore stock for each borrowed book
+    foreach ($borrowing->details as $detail) {
+        $detail->book->increment('book_stock', $detail->detail_quantity);
+    }
+
+    session()->flash('success', 'Peminjaman telah ditandai sebagai selesai dan stok buku dikembalikan.');
+}
+
 }

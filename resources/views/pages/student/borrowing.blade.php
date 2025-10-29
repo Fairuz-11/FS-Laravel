@@ -59,7 +59,7 @@
                 {{ $borrowing->borrowing_notes ?? '-' }}
               </td>
               <td class="px-6 py-4 text-gray-700">
-                Rp{{ number_format($borrowing->borrowing_fine ?? 0, 0, ',', '.') }}
+                Rp{{ number_format($borrowing->calculateFine(), 0, ',', '.') }}
               </td>
               <td class="px-6 py-4">
                 @if ($borrowing->borrowing_isreturned)
@@ -75,12 +75,12 @@
               <td class="px-6 py-4">
                 @if (!$borrowing->borrowing_isreturned)
                   <form method="POST"
-                        action="{{ route('user.borrowings.return', $borrowing->borrowing_id) }}"
-                        onsubmit="return confirm('Apakah kamu yakin ingin menandai peminjaman ini sebagai selesai?')">
+                        action="{{ route('user.borrowings.cancel', $borrowing->borrowing_id) }}"
+                        onsubmit="return confirm('Apakah kamu yakin ingin membatalkan peminjaman ini?')">
                     @csrf
                     <button type="submit"
-                            class="inline-block px-4 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition">
-                      Tandai Selesai
+                            class="inline-block px-4 py-1.5 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md transition">
+                      Cancel
                     </button>
                   </form>
                 @else

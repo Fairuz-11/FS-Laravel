@@ -48,17 +48,17 @@
                             </td>
                             <td class="px-4 py-3">{{ $borrowing->created_at->format('d M Y') }}</td>
                             <td class="px-4 py-3">
-                                <form method="POST" action="{{ route('admin.borrowings.update', $borrowing->borrowing_id) }}" class="flex flex-col gap-2">
-                                    @csrf
-                                    <input type="number" step="0.01" name="borrowing_fine" value="{{ $borrowing->borrowing_fine }}" class="w-24 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition">
+                                Rp{{ number_format($borrowing->calculateFine(), 0, ',', '.') }}
                             </td>
                             <td class="px-4 py-3">
+                                <form method="POST" action="{{ route('admin.borrowings.update', $borrowing->borrowing_id) }}" class="flex flex-col gap-2">
+                                    @csrf
                                     <textarea name="borrowing_notes" class="w-72 h-20 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition">{{ $borrowing->borrowing_notes }}</textarea>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">
                                     <button type="button"
-                                        wire:click="showDetails('{{ $borrowing->borrowing_id }}')" 
+                                        wire:click="showDetails('{{ $borrowing->borrowing_id }}')"
                                         class="min-w-[110px] bg-gray-700 text-white px-4 py-2 rounded-md hover:bg-gray-800 transition font-medium">
                                         Lihat Detail
                                     </button>
@@ -66,6 +66,14 @@
                                         class="min-w-[110px] bg-blue-700 text-white px-4 py-2 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-1 focus:ring-blue-500 transition font-medium">
                                         Simpan
                                     </button>
+                                    @if(!$borrowing->borrowing_isreturned)
+                                        <button type="button"
+                                                wire:click="markReturned('{{ $borrowing->borrowing_id }}')"
+                                                onclick="return confirm('Apakah kamu yakin ingin menandai peminjaman ini sebagai selesai?')"
+                                                class="min-w-[110px] bg-green-700 text-white px-4 py-2 rounded-md hover:bg-green-800 focus:outline-none focus:ring-1 focus:ring-green-500 transition font-medium">
+                                            Tandai Selesai
+                                        </button>
+                                    @endif
                                 </div>
                                 </form>
                             </td>
